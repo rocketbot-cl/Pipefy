@@ -25,7 +25,7 @@ Con este comando se establece la autenticación con Pipefy
 | --- | --- | --- |
 |Sesión|Identificador para cuando conectas con más de una cuenta|cuenta1|
 |Token|Token obtenido en https//app.pipefy.com/tokens|eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWls.eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsIeyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsa_kYAjHu7vN8k4_KKRcM7hVivhR1sr7RnCA|
-|Tiempo para conectar (seg)|Segundos máximos para establecer la conexión con Pipefy. Por defecto 30.|30|
+|Tiempo de espera opcional (segundos)|Tiempo máximo de espera de la respuesta de Pipefy, en segundos. Por defecto 60 segundos.|60|
 |Asignar resultado a variable|Variable donde se guardará el resultado de la conexión|result|
 
 ### Obtener Pipe por ID

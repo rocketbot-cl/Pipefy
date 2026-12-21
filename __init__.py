@@ -143,8 +143,8 @@ try:
         res = pipe.upload_file_direct(attached_file)
         SetVar(result, res)
 
-        if res.get("errors"):
-            raise Exception(res.get("errors"))
+        # if res.get("errors"):
+        #     raise Exception(res.get("errors"))
         
     if module == "move_card":
         card_id = GetParams("card_id")

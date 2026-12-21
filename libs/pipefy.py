@@ -1,6 +1,7 @@
 import requests
 import os
 import json
+import math
 
 
 def removeQuotes(dictionary: dict):
@@ -14,14 +15,6 @@ def removeQuotes(dictionary: dict):
 
 DEFAULT_CONNECT_TIMEOUT = 30  # segundos para establecer la conexión
 DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
-
-
-def to_seconds(value, default):
-    try:
-        value = float(value)
-        return value if value > 0 else default
-    except (TypeError, ValueError):
-        return default
 
 
 def request(method, url, timeout, **kwargs):
@@ -41,7 +34,15 @@ class Pipefy:
         self.api_url = "https://api.pipefy.com/graphql"
         self.token = token
         self.valid = False
-        self.timeout = (DEFAULT_CONNECT_TIMEOUT, to_seconds(timeout, DEFAULT_READ_TIMEOUT))
+        if timeout not in (None, ""):
+            try:
+                timeout = float(timeout)
+            except ValueError:
+                raise Exception("El timeout debe ser un número de segundos")
+            if not math.isfinite(timeout) or timeout <= 0:
+                raise Exception("El timeout debe ser mayor que 0")
+        self.timeout = DEFAULT_CONNECT_TIMEOUT, timeout if timeout not in (None, "") else DEFAULT_READ_TIMEOUT
+        
         self.getValid()
 
     def getValid(self):
@@ -60,11 +61,16 @@ class Pipefy:
             r = request("post", url, timeout=self.timeout, json=payload, headers=headers)
             
 
+            self.valid = False
+            
             if r.status_code == 200:
-                self.valid = True
-            else:
-                self.valid = False
-
+                response = r.json()
+                data = response.get("data") or {}
+                
+                self.valid = (
+                    not response.get("errors")and bool(data.get("me"))
+                )
+                
         except Exception as exc:
             raise exc
 

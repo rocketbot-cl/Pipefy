@@ -8,7 +8,7 @@ Módulo para automatizar pipefy a través de su API. Permite crear tarjetas, mov
 
 *Read this in other languages: [English](Manual_Pipefy.md), [Português](Manual_Pipefy.pr.md), [Español](Manual_Pipefy.es.md)*
   
-![banner](imgs/Banner_Pipefy.png o jpg)
+![banner](imgs/Banner_Pipefy.png)
 ## Como instalar este módulo
   
 Para instalar el módulo en Rocketbot Studio, se puede hacer de dos formas:
@@ -25,6 +25,7 @@ Con este comando se establece la autenticación con Pipefy
 | --- | --- | --- |
 |Sesión|Identificador para cuando conectas con más de una cuenta|cuenta1|
 |Token|Token obtenido en https//app.pipefy.com/tokens|eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWls.eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsIeyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsa_kYAjHu7vN8k4_KKRcM7hVivhR1sr7RnCA|
+|Tiempo de espera opcional (segundos)|Tiempo máximo de espera de la respuesta de Pipefy, en segundos. Por defecto 60 segundos.|60|
 |Asignar resultado a variable|Variable donde se guardará el resultado de la conexión|result|
 
 ### Obtener Pipe por ID

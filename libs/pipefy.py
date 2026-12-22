@@ -1,6 +1,7 @@
 import requests
 import os
 import json
+import math
 
 
 def removeQuotes(dictionary: dict):
@@ -12,12 +13,36 @@ def removeQuotes(dictionary: dict):
     return result[:-1] + "}"
 
 
+DEFAULT_CONNECT_TIMEOUT = 30  # segundos para establecer la conexión
+DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
+
+
+def request(method, url, timeout, **kwargs):
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect to Pipefy within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Pipefy did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as e:
+        raise Exception(f"Connection error with Pipefy: {e}")
+
+
 class Pipefy:
 
-    def __init__(self, token):
+    def __init__(self, token, timeout= None):
         self.api_url = "https://api.pipefy.com/graphql"
         self.token = token
         self.valid = False
+        if timeout not in (None, ""):
+            try:
+                timeout = float(timeout)
+            except ValueError:
+                raise Exception("El timeout debe ser un número de segundos")
+            if not math.isfinite(timeout) or timeout <= 0:
+                raise Exception("El timeout debe ser mayor que 0")
+        self.timeout = DEFAULT_CONNECT_TIMEOUT, timeout if timeout not in (None, "") else DEFAULT_READ_TIMEOUT
+        
         self.getValid()
 
     def getValid(self):
@@ -33,13 +58,19 @@ class Pipefy:
             "authorization": f"Bearer {self.token}"
             }
             
-            r = requests.post(url, json=payload, headers=headers)
+            r = request("post", url, timeout=self.timeout, json=payload, headers=headers)
+            
 
+            self.valid = False
+            
             if r.status_code == 200:
-                self.valid = True
-            else:
-                self.valid = False
-
+                response = r.json()
+                data = response.get("data") or {}
+                
+                self.valid = (
+                    not response.get("errors")and bool(data.get("me"))
+                )
+                
         except Exception as exc:
             raise exc
 
@@ -48,7 +79,7 @@ class Pipefy:
         query = "{allCards(pipeId:pipe_id) options}".replace(
             "pipe_id", str(pipe_id)).replace("options", str(options))
 
-        return self.__requests("post", query)
+        return self.__requests("post", {"query": query})
 
     def get_pipe_by_id(self, pipe_id: int, options: str) -> dict:
 
@@ -87,18 +118,18 @@ class Pipefy:
     def upload_file(self, file: str) -> str:
         filename = os.path.basename(file)
         url = f"https://app.pipefy.com/upload_attachments/new?objectName={filename}"
-        request = requests.request("get", url)
-        response = request.json()
-        res = requests.request("put", response["signedUrl"], data=open(file, 'rb'))
+        r = request("get", url, timeout=self.timeout)
+        response = r.json()
+        res = request("put", response["signedUrl"], data=open(file, 'rb'), timeout=self.timeout)
         result = response["filename"]
         return result
     
     def upload_file_direct(self, file: str) -> str:
         filename = os.path.basename(file)
         url = f"https://app.pipefy.com/upload_attachments/new?objectName={filename}"
-        request = requests.request("get", url)
-        response = request.json()
-        res = requests.request("put", response["signedUrl"], data=open(file, 'rb'))
+        r = request("get", url, timeout=self.timeout)
+        response = r.json()
+        res = request("put", response["signedUrl"], data=open(file, 'rb'), timeout=self.timeout)
         result = response["baseUrl"] + '/' + response["filename"]
         return result
 
@@ -107,8 +138,7 @@ class Pipefy:
             "Authorization": f"Bearer {self.token}",
             "Content-Type": "application/json"
         }
-        response = requests.request(
-            method, self.api_url, json=query, headers=headers)
+        response = request(method, self.api_url, json=query, headers=headers, timeout=self.timeout)
         return response.json()
 
     def delete_card(self, card_id):
@@ -117,7 +147,7 @@ class Pipefy:
             'id': card_id,
             'response_fields': "success",
         }
-        return requests.post(self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}).json()
+        return request("post", self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}, timeout=self.timeout).json()
 
     def update_card(self, card_id, title=None, due_date=None, assignee_ids=[], label_ids=[]):
         if due_date:
@@ -156,7 +186,7 @@ class Pipefy:
                 'label_ids': ', '.join([json.dumps(id) for id in label_ids]) if label_ids else json.dumps(label_ids),
                 'response_fields': 'card { id title }'
             }
-        return requests.post(self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}).json()
+        return request("post", self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}, timeout=self.timeout).json()
     
     def move_card_to_phase(self, card_id, destination_phase_id):
         """ Move card to phase: Mutation to move a card to a phase, in case of success a query is returned. """
@@ -176,4 +206,4 @@ class Pipefy:
             'destination_phase_id': json.dumps(destination_phase_id),
             'response_fields': response_fields,
         }
-        return requests.post(self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}).json()
+        return request("post", self.api_url, json={"query": query}, headers={"Authorization": f"Bearer {self.token}"}, timeout=self.timeout).json()

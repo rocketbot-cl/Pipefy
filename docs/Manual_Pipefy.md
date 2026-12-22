@@ -8,7 +8,7 @@ Module to automate pipefy through its API. It allows you to create cards, move t
 
 *Read this in other languages: [English](Manual_Pipefy.md), [Português](Manual_Pipefy.pr.md), [Español](Manual_Pipefy.es.md)*
   
-![banner](imgs/Banner_Pipefy.png o jpg)
+![banner](imgs/Banner_Pipefy.png)
 ## How to install this module
   
 To install the module in Rocketbot Studio, it can be done in two ways:
@@ -25,6 +25,7 @@ With this command you can establish the authentication with Pipefy
 | --- | --- | --- |
 |Session|Identifier for when you connect with more than one account|account1|
 |Token|Get the token in https//app.pipefy.com/tokens|eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWls.eyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsIeyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlseyJ1c2VyIjp7ImlkIjozMDEzMDY4NzYsImVtYWlsa_kYAjHu7vN8k4_KKRcM7hVivhR1sr7RnCA|
+|Optional timeout (seconds)|Maximum wait time for a response from Pipefy, in seconds. Default 60 seconds.|60|
 |Asignar resultado a variable|Variable where the result of the connection will be saved|result|
 
 ### Get Pipe by ID
